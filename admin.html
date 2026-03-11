@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gumdrop Tower Challenge - Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Fredoka', sans-serif;
+      background: #1a1030;
+      color: #e0d8f0;
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    header h1 {
+      font-size: 1.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+    .header-gumdrop {
+      width: 28px; height: 32px;
+      border-radius: 50% 50% 45% 45% / 55% 55% 45% 45%;
+      background: linear-gradient(180deg, #ff6b81, #ff4757);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .connection-status {
+      padding: 0.4rem 1rem;
+      border-radius: 2rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .status-connected { background: rgba(46,213,115,0.15); color: #2ed573; }
+    .status-disconnected { background: rgba(255,71,87,0.15); color: #ff4757; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 1rem;
+      padding: 1.5rem;
+    }
+    .card h2 {
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+      opacity: 0.8;
+      font-weight: 500;
+    }
+    .card.full { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      opacity: 0.6;
+      margin-bottom: 0.3rem;
+    }
+    input[type="number"], input[type="text"], select {
+      width: 100%;
+      padding: 0.6rem 1rem;
+      border-radius: 0.6rem;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(255,255,255,0.06);
+      color: white;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+      margin-bottom: 0.8rem;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: rgba(255,255,255,0.3);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1.5rem;
+      border-radius: 0.7rem;
+      border: none;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: white;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.15s;
+      width: 100%;
+      margin-bottom: 0.6rem;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); opacity: 0.9; }
+    .btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+    .btn-intro { background: linear-gradient(135deg, #f97316, #ea580c); }
+    .btn-start { background: linear-gradient(135deg, #10b981, #059669); }
+    .btn-stop  { background: linear-gradient(135deg, #ef4444, #dc2626); }
+    .btn-board { background: linear-gradient(135deg, #eab308, #ca8a04); }
+    .btn-idle  { background: linear-gradient(135deg, #6366f1, #4f46e5); }
+    .btn-sm    { background: linear-gradient(135deg, #6366f1, #4f46e5); width: auto; font-size: 0.9rem; padding: 0.5rem 1.2rem; }
+    .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); width: auto; font-size: 0.9rem; padding: 0.5rem 1.2rem; }
+    .btn-generate { background: linear-gradient(135deg, #8b5cf6, #6d28d9); width: auto; }
+
+    .table-inputs {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin-top: 0.5rem;
+    }
+    .table-input-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .table-input-row .num {
+      width: 28px;
+      font-size: 0.85rem;
+      opacity: 0.5;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .table-input-row input {
+      flex: 1;
+      margin-bottom: 0;
+    }
+
+    /* Live meter */
+    .live-meter {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+    .live-bar-track {
+      flex: 1;
+      height: 24px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .live-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2ed573, #ffa502, #ff4757);
+      border-radius: 12px;
+      transition: width 0.15s;
+      width: 0%;
+    }
+    .live-db-num {
+      font-size: 2rem;
+      font-weight: 700;
+      min-width: 60px;
+      text-align: right;
+    }
+    .live-state {
+      margin-top: 0.8rem;
+      font-size: 0.9rem;
+      opacity: 0.5;
+    }
+
+    /* Scores table */
+    .scores-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .scores-table th {
+      text-align: left;
+      padding: 0.5rem;
+      opacity: 0.5;
+      font-weight: 500;
+      font-size: 0.85rem;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .scores-table td {
+      padding: 0.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .scores-table .score-val { color: #ffd700; font-weight: 600; }
+    .scores-table .no-data { opacity: 0.3; font-style: italic; }
+
+    /* ===== Next Action ===== */
+    .next-card {
+      background: linear-gradient(135deg, rgba(99,102,241,0.12), rgba(139,92,246,0.08));
+      border: 1px solid rgba(139,92,246,0.25);
+    }
+    .next-progress {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+    .next-progress-dots {
+      display: flex;
+      gap: 0.35rem;
+      flex: 1;
+    }
+    .progress-dot {
+      height: 6px;
+      flex: 1;
+      border-radius: 3px;
+      background: rgba(255,255,255,0.1);
+      transition: background 0.3s;
+    }
+    .progress-dot.done { background: #2ed573; }
+    .progress-dot.active { background: #ffd700; }
+    .next-progress-label {
+      font-size: 0.85rem;
+      opacity: 0.6;
+      white-space: nowrap;
+    }
+    .btn-next {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+      width: 100%;
+      padding: 1.2rem 2rem;
+      border-radius: 1rem;
+      border: none;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: white;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      box-shadow: 0 4px 20px rgba(139,92,246,0.35);
+    }
+    .btn-next:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(139,92,246,0.5); }
+    .btn-next:active { transform: translateY(0); }
+    .btn-next:disabled { opacity: 0.35; cursor: not-allowed; transform: none; box-shadow: none; }
+    .btn-next.btn-next-intro { background: linear-gradient(135deg, #f97316, #ea580c); box-shadow: 0 4px 20px rgba(249,115,22,0.35); }
+    .btn-next.btn-next-intro:hover { box-shadow: 0 6px 28px rgba(249,115,22,0.5); }
+    .btn-next.btn-next-measure { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 4px 20px rgba(16,185,129,0.35); }
+    .btn-next.btn-next-measure:hover { box-shadow: 0 6px 28px rgba(16,185,129,0.5); }
+    .btn-next.btn-next-board { background: linear-gradient(135deg, #eab308, #ca8a04); box-shadow: 0 4px 20px rgba(234,179,8,0.35); }
+    .btn-next.btn-next-board:hover { box-shadow: 0 6px 28px rgba(234,179,8,0.5); }
+    .btn-next.btn-next-idle { background: linear-gradient(135deg, #6366f1, #4f46e5); box-shadow: 0 4px 20px rgba(99,102,241,0.35); }
+    .btn-next.btn-next-idle:hover { box-shadow: 0 6px 28px rgba(99,102,241,0.5); }
+    .next-hint {
+      text-align: center;
+      font-size: 0.9rem;
+      opacity: 0.5;
+      margin-top: 0.7rem;
+      line-height: 1.5;
+    }
+
+    /* ===== Start Over ===== */
+    .btn-reset-all {
+      display: block;
+      margin: 1rem auto 0;
+      padding: 0.5rem 1.5rem;
+      border-radius: 0.6rem;
+      border: 1px solid rgba(239,68,68,0.3);
+      background: transparent;
+      color: rgba(239,68,68,0.7);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .btn-reset-all:hover {
+      background: rgba(239,68,68,0.1);
+      color: #ef4444;
+      border-color: rgba(239,68,68,0.5);
+    }
+
+    /* ===== Manual Controls Toggle ===== */
+    .manual-toggle {
+      margin-top: 0.5rem;
+    }
+    .manual-toggle summary {
+      cursor: pointer;
+      font-size: 0.9rem;
+      opacity: 0.5;
+      padding: 0.5rem 0;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .manual-toggle summary::-webkit-details-marker { display: none; }
+    .manual-toggle summary::before {
+      content: '\25B6';
+      font-size: 0.65rem;
+      transition: transform 0.2s;
+    }
+    .manual-toggle[open] summary::before { transform: rotate(90deg); }
+    .manual-toggle .manual-body {
+      padding-top: 0.8rem;
+    }
+
+    .control-select {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 1rem;
+    }
+    .control-select select {
+      flex: 1;
+      margin-bottom: 0;
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: end;
+      gap: 0.8rem;
+    }
+    .settings-row > div { flex: 1; }
+
+    .actions-row {
+      display: flex;
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1><span class="header-gumdrop"></span> Gumdrop Tower - Admin</h1>
+    <span class="connection-status status-disconnected" id="conn-status">Live View: Disconnected</span>
+  </header>
+
+  <div class="grid">
+    <!-- Setup -->
+    <div class="card">
+      <h2>Setup Tables</h2>
+      <label>Number of Tables</label>
+      <div style="display:flex; gap:0.5rem; align-items:start">
+        <input type="number" id="num-tables" value="5" min="1" max="30" style="flex:1">
+        <button class="btn btn-generate" onclick="generateTables()">Generate</button>
+      </div>
+      <div class="table-inputs" id="table-inputs"></div>
+    </div>
+
+    <!-- Live Monitor -->
+    <div class="card">
+      <h2>Live Monitor</h2>
+      <div class="live-meter">
+        <div class="live-bar-track">
+          <div class="live-bar-fill" id="admin-bar-fill"></div>
+        </div>
+        <span class="live-db-num" id="admin-db-num">0</span>
+      </div>
+      <div class="live-state">State: <strong id="admin-live-state">idle</strong></div>
+    </div>
+
+    <!-- Next Action -->
+    <div class="card full next-card">
+      <h2>Next Action</h2>
+      <div class="next-progress" id="next-progress"></div>
+      <button class="btn-next" id="btn-next" onclick="doNext()">...</button>
+      <div class="next-hint" id="next-hint"></div>
+      <button class="btn-reset-all" id="btn-reset-all" onclick="resetAll()">Start Over</button>
+      <details class="manual-toggle">
+        <summary>Manual Controls</summary>
+        <div class="manual-body">
+          <div class="control-select">
+            <label style="margin:0; white-space:nowrap">Table:</label>
+            <select id="table-select"></select>
+          </div>
+          <div class="settings-row">
+            <div>
+              <label>Duration (seconds)</label>
+              <input type="number" id="measure-duration" value="10" min="3" max="60">
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.6rem; margin-top:1rem;">
+            <button class="btn btn-intro" id="btn-introduce" onclick="doIntroduce()">Introduce Table</button>
+            <button class="btn btn-start" id="btn-start" onclick="doStart()">Start Measurement</button>
+            <button class="btn btn-stop" id="btn-stop" onclick="doStop()">Stop Early</button>
+            <button class="btn btn-board" id="btn-leaderboard" onclick="doLeaderboard()">Show Leaderboard</button>
+            <button class="btn btn-idle" onclick="doIdle()" style="grid-column:1/-1">Back to Idle Screen</button>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- Scores -->
+    <div class="card full">
+      <h2>Scores</h2>
+      <table class="scores-table">
+        <thead>
+          <tr><th>#</th><th>Table</th><th>Score</th><th>Peak</th><th>Average</th></tr>
+        </thead>
+        <tbody id="scores-body">
+          <tr><td colspan="5" class="no-data">No scores yet</td></tr>
+        </tbody>
+      </table>
+      <div class="actions-row">
+        <button class="btn btn-danger" onclick="resetAll()">Reset All Scores</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ===== State =====
+let tables = [];
+let scoreData = {}; // { tableName: { score, peak, average } }
+let lastHeartbeat = 0;
+let liveState = 'idle';
+
+// ===== Persistence =====
+function saveAdmin() {
+  try {
+    localStorage.setItem('decibel-admin-tables', JSON.stringify(tables));
+    localStorage.setItem('decibel-admin-scoreData', JSON.stringify(scoreData));
+  } catch(e) {}
+}
+function loadAdmin() {
+  try {
+    const t = localStorage.getItem('decibel-admin-tables');
+    if (t) tables = JSON.parse(t);
+    const s = localStorage.getItem('decibel-admin-scoreData');
+    if (s) scoreData = JSON.parse(s);
+  } catch(e) {}
+}
+
+// ===== HTML Escaping =====
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// ===== Communication =====
+let channel;
+try { channel = new BroadcastChannel('decibel-app'); } catch(e) {}
+const hasBroadcastChannel = !!channel;
+
+function sendMsg(msg) {
+  msg._ts = Date.now();
+  if (hasBroadcastChannel) {
+    try { channel.postMessage(msg); } catch(err) {}
+  } else {
+    try { localStorage.setItem('decibel-admin-msg', JSON.stringify(msg)); } catch(err) {}
+  }
+}
+
+function onMsg(msg) {
+  switch(msg.type) {
+    case 'heartbeat':
+      lastHeartbeat = Date.now();
+      break;
+    case 'decibelUpdate':
+      document.getElementById('admin-db-num').textContent = msg.level || 0;
+      document.getElementById('admin-bar-fill').style.width = Math.min(100, msg.level || 0) + '%';
+      break;
+    case 'measurementComplete':
+      scoreData[msg.tableName] = {
+        score: msg.score,
+        peak: msg.peak,
+        average: msg.average
+      };
+      saveAdmin();
+      renderScores();
+      // Auto-advance to next table
+      advanceTable();
+      flowOnMeasurementComplete();
+      break;
+    case 'stateChanged':
+      liveState = msg.state;
+      document.getElementById('admin-live-state').textContent = msg.state;
+      break;
+  }
+}
+
+if (channel) channel.onmessage = e => onMsg(e.data);
+window.addEventListener('storage', e => {
+  if (e.key === 'decibel-live-msg') {
+    try { onMsg(JSON.parse(e.newValue)); } catch(err) {}
+  }
+});
+
+// Connection status
+setInterval(() => {
+  const connected = Date.now() - lastHeartbeat < 5000;
+  const el = document.getElementById('conn-status');
+  if (connected) {
+    el.textContent = 'Live View: Connected';
+    el.className = 'connection-status status-connected';
+  } else {
+    el.textContent = 'Live View: Disconnected';
+    el.className = 'connection-status status-disconnected';
+  }
+}, 1500);
+
+// ===== Table Management =====
+function generateTables() {
+  const n = parseInt(document.getElementById('num-tables').value) || 5;
+  tables = [];
+  for (let i = 1; i <= n; i++) tables.push(`Table ${i}`);
+  saveAdmin();
+  renderTableInputs();
+  renderTableSelect();
+  flowOnReset();
+}
+
+function renderTableInputs() {
+  const container = document.getElementById('table-inputs');
+  container.innerHTML = '';
+  tables.forEach((name, i) => {
+    const row = document.createElement('div');
+    row.className = 'table-input-row';
+    const numSpan = document.createElement('span');
+    numSpan.className = 'num';
+    numSpan.textContent = `${i+1}.`;
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.value = name;
+    input.addEventListener('change', function() {
+      tables[i] = this.value;
+      saveAdmin();
+      renderTableSelect();
+    });
+    row.appendChild(numSpan);
+    row.appendChild(input);
+    container.appendChild(row);
+  });
+}
+
+function renderTableSelect() {
+  const select = document.getElementById('table-select');
+  const currentVal = select.value;
+  select.innerHTML = '';
+  tables.forEach(name => {
+    const opt = document.createElement('option');
+    opt.value = name;
+    opt.textContent = name + (scoreData[name] ? ` (${scoreData[name].score} pts)` : '');
+    select.appendChild(opt);
+  });
+  if (tables.includes(currentVal)) select.value = currentVal;
+}
+
+function advanceTable() {
+  const select = document.getElementById('table-select');
+  const idx = tables.indexOf(select.value);
+  if (idx < tables.length - 1) {
+    select.value = tables[idx + 1];
+  }
+}
+
+// ===== Controls =====
+function doIntroduce() {
+  const name = document.getElementById('table-select').value;
+  if (!name) return;
+  sendMsg({ type: 'introduce', tableName: name });
+}
+
+function doStart() {
+  const name = document.getElementById('table-select').value;
+  if (!name) return;
+  const duration = parseInt(document.getElementById('measure-duration').value) || 10;
+  sendMsg({ type: 'startMeasuring', duration, tableName: name });
+}
+
+function doStop() {
+  sendMsg({ type: 'stopMeasuring' });
+}
+
+function doLeaderboard() {
+  const scores = {};
+  Object.entries(scoreData).forEach(([name, data]) => {
+    scores[name] = data.score;
+  });
+  sendMsg({ type: 'showLeaderboard', scores });
+}
+
+function doIdle() {
+  sendMsg({ type: 'goIdle' });
+}
+
+function resetAll() {
+  if (!confirm('This will erase ALL scores and start from Table 1. Are you sure?')) return;
+  if (Object.keys(scoreData).length > 0) {
+    const check = prompt('Type RESET to confirm:');
+    if (check !== 'RESET') return;
+  }
+  scoreData = {};
+  saveAdmin();
+  try {
+    localStorage.removeItem('decibel-scores');
+  } catch(e) {}
+  renderScores();
+  renderTableSelect();
+  sendMsg({ type: 'goIdle' });
+  flowOnReset();
+}
+
+// ===== Scores Display =====
+function renderScores() {
+  const body = document.getElementById('scores-body');
+  const entries = Object.entries(scoreData);
+
+  if (entries.length === 0) {
+    body.innerHTML = '<tr><td colspan="5" class="no-data">No scores yet</td></tr>';
+    return;
+  }
+
+  entries.sort(([,a],[,b]) => b.score - a.score);
+  body.innerHTML = '';
+  entries.forEach(([name, data], i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${i + 1}</td>
+      <td>${esc(name)}</td>
+      <td class="score-val">${data.score}</td>
+      <td>${data.peak}</td>
+      <td>${data.average}</td>
+    `;
+    body.appendChild(tr);
+  });
+
+  renderTableSelect();
+
+  // Also push scores to live view
+  const scores = {};
+  entries.forEach(([name, data]) => scores[name] = data.score);
+  sendMsg({ type: 'updateScores', scores });
+}
+
+// ===== Flow State Machine =====
+// Steps: 'introduce' → 'measure' → 'waiting' → (auto) → 'introduce' (next table) → ... → 'leaderboard' → 'done'
+let flowStep = 'introduce';
+let flowTableIdx = 0;
+
+function getFlowAction() {
+  const tableName = tables[flowTableIdx] || '?';
+
+  switch (flowStep) {
+    case 'introduce':
+      return {
+        label: `Introduce ${tableName}`,
+        hint: `This will display "${tableName}" on the live screen so the audience knows who's up next.`,
+        btnClass: 'btn-next-intro',
+        disabled: false,
+      };
+    case 'measure':
+      return {
+        label: `Start Measurement`,
+        hint: `Begin the noise measurement for ${tableName}. A 3-second countdown will play first.`,
+        btnClass: 'btn-next-measure',
+        disabled: false,
+      };
+    case 'waiting':
+      return {
+        label: `Measuring...`,
+        hint: `Recording noise for ${tableName}. Wait for it to finish, or use Stop Early in manual controls.`,
+        btnClass: '',
+        disabled: true,
+      };
+    case 'leaderboard':
+      return {
+        label: `Show Leaderboard`,
+        hint: `All tables are done! This will reveal the winners with an epic ceremony.`,
+        btnClass: 'btn-next-board',
+        disabled: false,
+      };
+    case 'done':
+      return {
+        label: `Back to Idle`,
+        hint: `Return to the idle screen. You can restart by resetting scores below.`,
+        btnClass: 'btn-next-idle',
+        disabled: false,
+      };
+    default:
+      return { label: 'Next', hint: '', btnClass: '', disabled: true };
+  }
+}
+
+function updateNextButton() {
+  const action = getFlowAction();
+  const btn = document.getElementById('btn-next');
+  const hint = document.getElementById('next-hint');
+
+  btn.textContent = action.label;
+  btn.disabled = action.disabled;
+  btn.className = 'btn-next' + (action.btnClass ? ' ' + action.btnClass : '');
+  hint.textContent = action.hint;
+
+  // Progress dots
+  const prog = document.getElementById('next-progress');
+  if (tables.length === 0) {
+    prog.innerHTML = '';
+    return;
+  }
+
+  let dotsHtml = '';
+  tables.forEach((name, i) => {
+    let cls = 'progress-dot';
+    if (scoreData[name]) cls += ' done';
+    else if (i === flowTableIdx && (flowStep === 'introduce' || flowStep === 'measure' || flowStep === 'waiting')) cls += ' active';
+    dotsHtml += `<div class="${cls}"></div>`;
+  });
+  const stepLabel = (flowStep === 'leaderboard' || flowStep === 'done')
+    ? 'All done!'
+    : `Table ${flowTableIdx + 1} of ${tables.length}`;
+  prog.innerHTML = `<div class="next-progress-dots">${dotsHtml}</div><span class="next-progress-label">${esc(stepLabel)}</span>`;
+}
+
+function doNext() {
+  switch (flowStep) {
+    case 'introduce': {
+      const name = tables[flowTableIdx];
+      if (!name) return;
+      document.getElementById('table-select').value = name;
+      sendMsg({ type: 'introduce', tableName: name });
+      flowStep = 'measure';
+      updateNextButton();
+      break;
+    }
+    case 'measure': {
+      const name = tables[flowTableIdx];
+      if (!name) return;
+      document.getElementById('table-select').value = name;
+      const duration = parseInt(document.getElementById('measure-duration').value) || 10;
+      sendMsg({ type: 'startMeasuring', duration, tableName: name });
+      flowStep = 'waiting';
+      updateNextButton();
+      break;
+    }
+    case 'leaderboard': {
+      doLeaderboard();
+      flowStep = 'done';
+      updateNextButton();
+      break;
+    }
+    case 'done': {
+      doIdle();
+      break;
+    }
+  }
+}
+
+function flowOnMeasurementComplete() {
+  if (flowStep !== 'waiting') return;
+  // Advance to next table or leaderboard
+  if (flowTableIdx < tables.length - 1) {
+    flowTableIdx++;
+    flowStep = 'introduce';
+  } else {
+    flowStep = 'leaderboard';
+  }
+  updateNextButton();
+}
+
+function flowOnReset() {
+  flowStep = 'introduce';
+  flowTableIdx = 0;
+  updateNextButton();
+}
+
+// ===== Init =====
+document.addEventListener('DOMContentLoaded', () => {
+  loadAdmin();
+  if (tables.length > 0) {
+    document.getElementById('num-tables').value = tables.length;
+    renderTableInputs();
+    renderTableSelect();
+    renderScores();
+  } else {
+    generateTables();
+  }
+
+  // Restore flow position based on existing scores
+  flowTableIdx = 0;
+  for (let i = 0; i < tables.length; i++) {
+    if (scoreData[tables[i]]) {
+      flowTableIdx = i + 1;
+    } else {
+      break;
+    }
+  }
+  if (flowTableIdx >= tables.length) {
+    flowStep = 'leaderboard';
+  } else {
+    flowStep = 'introduce';
+  }
+  updateNextButton();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gumdrop Tower Challenge</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 100%; height: 100%;
+      font-family: 'Fredoka', sans-serif;
+      color: white;
+      overflow: hidden;
+    }
+    body {
+      background: linear-gradient(-45deg, #0f0c29, #302b63, #24243e, #1a0a2e);
+      background-size: 400% 400%;
+      animation: gradientShift 20s ease infinite;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3rem;
+    }
+    @keyframes gradientShift {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    .logo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .gumdrop {
+      width: 100px;
+      height: 115px;
+      border-radius: 50% 50% 45% 45% / 55% 55% 45% 45%;
+      background: radial-gradient(circle at 35% 25%, rgba(255,255,255,0.5), transparent 50%),
+                  linear-gradient(180deg, #ff6b81, #ff4757);
+      position: relative;
+      animation: bounce 2s ease-in-out infinite;
+      box-shadow: 0 0 40px rgba(255, 71, 87, 0.4);
+    }
+    .gumdrop::after {
+      content: '';
+      position: absolute;
+      top: 20%; left: 28%;
+      width: 22%; height: 18%;
+      background: rgba(255,255,255,0.5);
+      border-radius: 50%;
+    }
+    .stick {
+      width: 8px;
+      height: 50px;
+      background: linear-gradient(90deg, #b8956a, #d4a574, #b8956a);
+      border-radius: 4px;
+      margin-top: -8px;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-20px); }
+    }
+    h1 {
+      font-size: 3.5rem;
+      font-weight: 700;
+      text-align: center;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.5);
+      line-height: 1.2;
+    }
+    .links {
+      display: flex;
+      gap: 2rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 1.2rem 2.5rem;
+      border-radius: 1rem;
+      font-size: 1.4rem;
+      font-weight: 600;
+      font-family: 'Fredoka', sans-serif;
+      text-decoration: none;
+      color: white;
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+    }
+    a:hover { transform: translateY(-3px); }
+    .live-link {
+      background: linear-gradient(135deg, #ff6b81, #ff4757);
+      box-shadow: 0 4px 20px rgba(255, 71, 87, 0.4);
+    }
+    .live-link:hover { box-shadow: 0 8px 30px rgba(255, 71, 87, 0.6); }
+    .admin-link {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
+    }
+    .admin-link:hover { box-shadow: 0 8px 30px rgba(99, 102, 241, 0.6); }
+    .hint {
+      font-size: 1rem;
+      opacity: 0.5;
+      text-align: center;
+      max-width: 500px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="logo">
+    <div class="gumdrop"></div>
+    <div class="stick"></div>
+  </div>
+  <h1>Gumdrop Tower<br>Challenge</h1>
+  <div class="links">
+    <a href="live.html" class="live-link" target="_blank">Live View</a>
+    <a href="admin.html" class="admin-link" target="_blank">Admin Panel</a>
+  </div>
+  <p class="hint">Open both links in the same browser.<br>Screenshare the Live View to the audience.<br>Control everything from the Admin Panel.</p>
+</body>
+</html>
